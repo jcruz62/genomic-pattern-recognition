@@ -1,25 +1,23 @@
 # Genomic Pattern Recognition Tool
 
-**Full write-up:** [REPORT.md](REPORT.md) (JAMA-style: key points, structured abstract, methods, results, discussion)
+Full write-up: [REPORT.md](REPORT.md)
 
-A Python command-line tool that scans DNA sequences in FASTA files for **regulatory motifs** (promoters, enhancers and silencers) on **both strands**. It reports where each motif occurs and whether it appears more often than chance would predict.
-
-This is a rebuild of a team project from UC Santa Cruz (Jan–Mar 2024). The original code was lost, so the tool was rewritten from scratch with added strand handling, position weight matrices, statistical enrichment testing, tests and figures.
+A Python command-line tool that scans deoxyribonucleic acid (DNA) sequences in FASTA files for regulatory motifs (promoters, enhancers and silencers) on both strands. It reports where each motif occurs and whether it appears more often than chance would predict.
 
 ![Motif map](figures/motif_map_synthetic.png)
 
 ## Features
-- **FASTA input**: multi-record, line-wrapped, DNA or RNA (U is converted to T).
-- **Built-in motif library**:
-  - eukaryotic promoter: TATA box, CAAT box, GC box, Initiator
-  - enhancer: CRE, AP-1, E-box
-  - silencer: RE1/NRSE
+- FASTA input: multiple records, line-wrapped sequences, and DNA or ribonucleic acid (RNA). Uracil (U) is converted to thymine (T).
+- Built-in motif library:
+  - eukaryotic promoter: TATA box, CAAT box, GC box (guanine-cytosine-rich box), Initiator
+  - enhancer: cyclic adenosine monophosphate (cAMP) response element (CRE), activator protein 1 (AP-1), enhancer box (E-box)
+  - silencer: repressor element 1 / neuron-restrictive silencer element (RE1/NRSE)
   - prokaryotic promoter: −10 and −35 boxes
-- **Custom motifs** on the command line in IUPAC notation (e.g. `--motif LexA=CTGTNNNNNNNNNNACAG:silencer`), so the tool works for any organism.
-- **Both strands**: reverse-strand matches are reported in forward-strand coordinates. Palindromic sites are counted once, and overlapping matches are kept.
-- **Position weight matrices**: score windows against example binding sites instead of requiring an exact consensus match.
-- **Enrichment testing**: compares observed hits with sequences generated from a first-order Markov model of the input, which keeps base and dinucleotide composition. Output is observed/expected ratios and empirical *p*-values.
-- **Outputs**:
+- Custom motifs on the command line in International Union of Pure and Applied Chemistry (IUPAC) notation, so the tool works for any organism. Example: `--motif LexA=CTGTNNNNNNNNNNACAG:silencer`.
+- Both strands: reverse-strand matches are reported in forward-strand coordinates. Palindromic sites are counted once, and overlapping matches are kept.
+- Position weight matrices (PWMs): score windows against example binding sites instead of requiring an exact consensus match.
+- Enrichment testing: compares observed hits with sequences generated from a first-order Markov model of the input, which keeps base and dinucleotide composition. Output is observed/expected ratios and empirical *p*-values.
+- Outputs:
   - `hits.tsv`: every match, with 1-based coordinates
   - `enrichment.tsv`: observed vs expected counts and *p*-values
   - `motif_map.png`: where each motif falls along each sequence
@@ -38,13 +36,18 @@ PYTHONPATH=src python -m genepattern.cli \
     --shuffles 200 \
     --out-dir results
 
-# Run the tests
+# Test on a real genome (Arabidopsis thaliana chloroplast)
+python examples/real_chloroplast_test.py
+
+# Run the unit tests
 python -m pytest
 ```
 
-## Results on the synthetic test set
-- **All 10 planted sites were recovered** at the exact positions and strands.
-- **Planted enhancer and silencer sites stood out from chance:**
+## Results
+
+### Synthetic test set
+- All 10 planted sites were recovered at the exact positions and strands.
+- Planted enhancer and silencer sites stood out from chance:
 
   | Motif | Observed | Expected | *P* |
   |---|---|---|---|
@@ -53,8 +56,22 @@ python -m pytest
   | E-box | 2 | 0.12 | .01 |
   | RE1/NRSE | 1 | 0.00 | .005 |
 
-- **Short, degenerate motifs show why enrichment testing matters.** The 7-bp Initiator pattern (YYANWYY) matched 67 times across five 600-bp sequences, about 10 per sequence by chance alone. That includes a background sequence with nothing planted.
-- **A single planted promoter element in one 600-bp sequence is not enough evidence on its own.** TATA box: *P* = .22. GC box: *P* = .08. Promoter elements become convincing when tested across many promoters at once, or with positional constraints such as a TATA box about 30 bp upstream of the transcription start site.
+- Short, degenerate motifs show why enrichment testing matters. The 7–base pair (bp) Initiator pattern (YYANWYY) matched 67 times across five 600-bp sequences, about 10 per sequence by chance alone. That includes a background sequence with nothing planted.
+
+### Real genome: *Arabidopsis thaliana* chloroplast
+Chloroplasts descend from bacteria, and many chloroplast genes still use bacterial-style promoters: a −35 box (TTGACA), a 15–19 bp spacer, and a −10 box (TATAAT). The tool scanned the 150 bp upstream of each of 128 annotated genes in the 154,478-bp chloroplast genome (GenBank NC_000932) and compared them with 5,000 random 150-bp windows from the same genome.
+
+![Real genome results](figures/real_chloroplast_promoters.png)
+
+| Element | Upstream of genes | Random windows | Ratio | *P* |
+|---|---|---|---|---|
+| −10 box, exact | 14.1% | 8.9% | 1.58 | .03 |
+| −35 box, exact | 8.6% | 3.4% | 2.50 | .004 |
+| −10 box, 1 mismatch | 85.2% | 74.0% | 1.15 | .002 |
+| −35 box, 1 mismatch | 60.9% | 52.6% | 1.16 | .04 |
+| Full promoter, 1 mismatch per box | 7.0% | 3.5% | 2.00 | .04 |
+
+Every promoter element was more common upstream of real genes than elsewhere in the genome. The full-promoter scan found the promoter of *psbA*, one of the best-characterized chloroplast promoters, along with *ndhE*, *ndhH*, *petL*, *petN*, *rps11*, *trnG*, *trnK* and *ycf4*.
 
 ## Repository layout
 ```
@@ -62,7 +79,7 @@ src/genepattern/sequences.py   FASTA reader, reverse complement, GC content
 src/genepattern/motifs.py      motif library, IUPAC search (both strands), position weight matrices
 src/genepattern/enrichment.py  Markov-chain null model and enrichment p-values
 src/genepattern/cli.py         command-line interface and motif map figure
-examples/                      synthetic test set with planted sites
+examples/                      synthetic test set and real chloroplast genome test
 tests/                         unit tests (pytest)
-results/, figures/             outputs from the synthetic example
+results/, figures/             outputs from the examples
 ```

@@ -1,0 +1,12 @@
+Upstream windows analyzed: 128 genes x 150 bp
+Random genome windows: 5000 x 150 bp
+
+-10 box (exact): upstream 14.1% vs random 8.9% (ratio 1.58, p = 0.0345)
+-35 box (exact): upstream 8.6% vs random 3.4% (ratio 2.50, p = 0.0040)
+Full promoter (exact): upstream 0.8% vs random 0.0% (ratio 19.53, p = 0.0425)
+-10 box (1 mismatch): upstream 85.2% vs random 74.0% (ratio 1.15, p = 0.0020)
+-35 box (1 mismatch): upstream 60.9% vs random 52.6% (ratio 1.16, p = 0.0380)
+Full promoter (1 mismatch per box): upstream 7.0% vs random 3.5% (ratio 2.00, p = 0.0360)
+
+Genes with an exact full promoter upstream: trnK
+Genes with a full promoter (1 mismatch per box) upstream: ndhE, ndhH, petL, petN, psbA, rps11, trnG, trnK, ycf4
