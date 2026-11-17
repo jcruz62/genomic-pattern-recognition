@@ -1,0 +1,11 @@
+sequence	motif	start	end	site
+eukaryotic_promoter_A	GC_box	381	386	GGGCGG
+eukaryotic_promoter_A	CAAT_box	471	475	CCAAT
+eukaryotic_promoter_A	TATA_box	569	576	TATAAAAG
+enhancer_region_B	CRE	121	128	TGACGTCA
+enhancer_region_B	AP1	261	267	TGACTCA
+enhancer_region_B	E_box	401	406	CACGTG
+enhancer_region_B	AP1	456	462	TGAGTCA
+silencer_region_C	RE1_NRSE	301	321	TTCAGCACCACGGACAGCGCC
+bacterial_promoter_D	minus35_box	513	518	TTGACA
+bacterial_promoter_D	minus10_box	536	541	TATAAT
